@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { AppHeader } from "@/components/layout/app-header";
 import { CompanionReaction } from "@/components/companion/companion-reaction";
 import { HabitCard } from "@/components/habits/habit-card";
@@ -15,9 +15,18 @@ function getGreeting() {
   return "Good evening";
 }
 
+function subscribeToLocalTime() {
+  return () => undefined;
+}
+
+function useLocalGreeting() {
+  return useSyncExternalStore(subscribeToLocalTime, getGreeting, () => "Hello");
+}
+
 export function TodayScreen() {
   const [habits, setHabits] = useState(initialHabits);
   const [lastAction, setLastAction] = useState<"complete" | "undo" | null>(null);
+  const greeting = useLocalGreeting();
   const completedCount = habits.filter((habit) => habit.completed).length;
   const allComplete = completedCount === habits.length;
   const message = useMemo(() => {
@@ -42,7 +51,7 @@ export function TodayScreen() {
       <AppHeader />
       <section className="today-intro">
         <p className="eyebrow">Sunday, 21 June</p>
-        <h1>{getGreeting()}, Aroha <span aria-hidden="true">🌿</span></h1>
+        <h1>{greeting}, Aroha <span aria-hidden="true">🌿</span></h1>
         <p>Your garden is waking up. What feels doable today?</p>
       </section>
 
